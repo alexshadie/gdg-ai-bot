@@ -1,0 +1,27 @@
+# Secrets
+.env
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# IDEs and editors
+.idea/
+*.iml
+.vscode/
+*.code-workspace
+.fleet/
+.zed/
+*.sublime-project
+*.sublime-workspace
+.project
+.pydevproject
+.settings/
+*.swp
+*~
+
+# OS
+.DS_Store
+Thumbs.db
