@@ -116,7 +116,27 @@ Replace `paste_your_token_from_BotFather` and `paste_your_key_from_AI_Studio` wi
 
 ---
 
-## 5. Run the Bot
+## 5. Check Your Gemini Key
+
+Before running the bot, check that your Gemini API key is valid and can connect:
+
+```bash
+python gemini.py
+```
+
+If your key is configured correctly, it will print the model name and a short test reply:
+
+```text
+INFO: Model gemini-3.1-flash-lite answered
+Model: gemini-3.1-flash-lite
+Answer: Hello! How can I help you today?
+```
+
+If you see an error, check the **Troubleshooting** section below.
+
+---
+
+## 6. Run the Bot
 
 Make sure your virtual environment is activated, then start the bot:
 
@@ -128,7 +148,7 @@ To stop the bot, press `Ctrl+C` in your terminal.
 
 ---
 
-## 6. How the Workshop Works
+## 7. How the Workshop Works
 
 - **You build the bot:** During the workshop, you will edit `bot.py` step by step.
 - **Falling behind?** If you get stuck or miss a step, you can catch up at any time by downloading a ZIP archive of that step:
@@ -141,12 +161,32 @@ To stop the bot, press `Ctrl+C` in your terminal.
 
 ---
 
-## 7. Troubleshooting
+## 8. Troubleshooting
 
 ### Wrong bot token / `TelegramUnauthorizedError`
 - If you see `TelegramUnauthorizedError: Unauthorized`, check that `BOT_TOKEN` in `.env` is correct.
 - Make sure there are no extra spaces, quotes, or line breaks around the token.
 - You can verify your token or get a new one from [@BotFather](https://t.me/BotFather).
+
+### `403 Forbidden` / `free tier is not available`
+- If you see `403 ... free tier is not available in your country` or organization:
+  - Google AI Studio free tier might not be available for Google Workspace (school or organization) accounts. Try signing in with a personal `@gmail.com` account and generate a new key.
+  - Check whether billing or a paid project is required for your account type.
+
+### `User location is not supported`
+- Gemini API access may be restricted depending on your geographic region or network IP.
+- Ensure you are in a [supported country or region](https://ai.google.dev/gemini-api/docs/available-regions) for Google AI Studio.
+- If using a VPN or proxy, ensure it routes through a supported region or try disconnecting from restricted networks.
+
+### `429` / Rate Limit or Quota Exceeded
+- The Gemini API free tier allows a limited number of requests per minute (RPM) and per day (RPD).
+- `gemini.py` will automatically retry temporary rate limits with backoff (1s, 2s, 4s) and fall back to alternative models in `GEMINI_MODELS`.
+- If all models exhaust their quota, wait a minute before sending another request.
+
+### `503` / Service Unavailable
+- The Gemini servers are temporarily overloaded or undergoing maintenance.
+- `gemini.py` automatically retries 503 errors before falling back to the next model in `GEMINI_MODELS`.
+- If the issue persists across all models, wait a short while and try again.
 
 ### `python` or `python3` not found
 - **Windows:** Re-run the Python installer from [python.org](https://www.python.org/). Make sure to check the box **"Add python.exe to PATH"** on the first screen. You can also try using `py` instead of `python`.
