@@ -19,7 +19,7 @@ Beginner students. Code must read top to bottom with no prior Python experience.
 - If the spec is ambiguous or conflicts with this file, ask before coding
 - Do not edit specs unless asked
 - Run only the "Agent checks" from the spec. "Manual checks" are mine: list them for me at the end, don't try to run them
-- Don't run Docker, VMs, servers or other long-running commands, and don't start the bot for real: polling never ends. If a check needs another OS or a real Telegram chat, it is a manual check
+- Don't run Docker, VMs, servers or other long-running commands, and never run `bot.py` against the project's `.env`: it holds a real token and polling never ends. To test startup without secrets, copy the file into a temp folder with an empty `.env` and run it there. If a check needs another OS or a real Telegram chat, it is a manual check
 - Don't commit, tag or push: I do it after review
 
 ## Gemini
@@ -38,6 +38,6 @@ Beginner students. Code must read top to bottom with no prior Python experience.
 ## Verification
 After every change run:
 1. `ruff check .` — no errors
-2. `python -c "import bot, gemini"` — imports resolve, modules load
+2. `python -c "import bot"` (add `gemini` once it exists) — imports resolve, modules load without starting the bot
 
 Then list the manual checks from the spec.
