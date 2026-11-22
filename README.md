@@ -116,7 +116,19 @@ Replace `paste_your_token_from_BotFather` and `paste_your_key_from_AI_Studio` wi
 
 ---
 
-## 5. How the Workshop Works
+## 5. Run the Bot
+
+Make sure your virtual environment is activated, then start the bot:
+
+```bash
+python bot.py
+```
+
+To stop the bot, press `Ctrl+C` in your terminal.
+
+---
+
+## 6. How the Workshop Works
 
 - **You build the bot:** During the workshop, you will edit `bot.py` step by step.
 - **Falling behind?** If you get stuck or miss a step, you can catch up at any time by downloading a ZIP archive of that step:
@@ -129,7 +141,12 @@ Replace `paste_your_token_from_BotFather` and `paste_your_key_from_AI_Studio` wi
 
 ---
 
-## 6. Troubleshooting
+## 7. Troubleshooting
+
+### Wrong bot token / `TelegramUnauthorizedError`
+- If you see `TelegramUnauthorizedError: Unauthorized`, check that `BOT_TOKEN` in `.env` is correct.
+- Make sure there are no extra spaces, quotes, or line breaks around the token.
+- You can verify your token or get a new one from [@BotFather](https://t.me/BotFather).
 
 ### `python` or `python3` not found
 - **Windows:** Re-run the Python installer from [python.org](https://www.python.org/). Make sure to check the box **"Add python.exe to PATH"** on the first screen. You can also try using `py` instead of `python`.
