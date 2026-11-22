@@ -18,7 +18,9 @@ Beginner students. Code must read top to bottom with no prior Python experience.
 - Implement exactly one spec per request. Do only what it says; "Out of scope" means don't touch
 - If the spec is ambiguous or conflicts with this file, ask before coding
 - Do not edit specs unless asked
-- Finish by going through the spec's Acceptance list: what you verified yourself and what I must check in Telegram
+- Run only the "Agent checks" from the spec. "Manual checks" are mine: list them for me at the end, don't try to run them
+- Don't run Docker, VMs, servers or other long-running commands, and don't start the bot for real: polling never ends. If a check needs another OS or a real Telegram chat, it is a manual check
+- Don't commit, tag or push: I do it after review
 
 ## Gemini
 - Models come from GEMINI_MODELS (comma-separated, in priority order)
@@ -38,4 +40,4 @@ After every change run:
 1. `ruff check .` — no errors
 2. `python -c "import bot, gemini"` — imports resolve, modules load
 
-Then tell me what to check manually in Telegram.
+Then list the manual checks from the spec.

@@ -22,6 +22,12 @@ A beginner prepares the environment from scratch using only README.md. Students 
 Any Python code. Deploy, Docker, Colab.
 
 ## Acceptance
-- [ ] Following README in a clean folder: venv is active, dependencies install, `.env` exists
+
+### Agent checks
+- [ ] In a fresh venv, dependencies from `requirements.txt` install
 - [ ] All libraries from the stack import without errors
-- [ ] Commands run as written on macOS, Linux (clean `ubuntu:24.04` in Docker) and Windows (PowerShell on a real laptop)
+
+### Manual checks
+- [ ] Following README in a clean folder on macOS
+- [ ] Same on Linux (clean `ubuntu:24.04` in Docker)
+- [ ] Same on Windows (PowerShell on a real laptop)
