@@ -23,7 +23,7 @@ async def ask_gemini(contents, config=None):
     if not api_key or api_key == "paste_your_key_from_AI_Studio":
         raise RuntimeError("GEMINI_API_KEY is missing or not set in .env")
 
-    client = genai.Client(api_key=api_key)
+    client = genai.Client(api_key=api_key, http_options={"timeout": 30_000})  # ms
 
     # Use models from GEMINI_MODELS in priority order, or default if empty
     models_str = os.getenv("GEMINI_MODELS", "").strip()
@@ -46,6 +46,7 @@ async def ask_gemini(contents, config=None):
             except errors.APIError as e:
                 # 400: invalid key, 401: unauthorized, 403: free tier unavailable / location
                 if e.code in (400, 401, 403):
+                    logger.warning("Model %s failed with code %s: %s", model, e.code, e.message)
                     raise RuntimeError(f"Gemini error: {e.message}") from e
                 # 429: rate limit, 503: temporary overload
                 if e.code in (429, 503) and delay is not None:
