@@ -1,4 +1,4 @@
-# STEP 0.2: Echo bot
+# STEP 1: Telegram bot that answers via Gemini
 import asyncio
 import os
 import sys
@@ -6,10 +6,16 @@ import sys
 from aiogram import Bot, Dispatcher
 from aiogram.filters import CommandStart
 from aiogram.types import Message
+from aiogram.utils.chat_action import ChatActionSender
 from dotenv import load_dotenv
+
+from gemini import ask_gemini
 
 # Load variables from .env into environment
 load_dotenv()
+
+# STEP 1: System prompt for Gemini (students edit this)
+SYSTEM_PROMPT = "You are a friendly assistant for students. Answer briefly."
 
 dp = Dispatcher()
 
@@ -27,11 +33,20 @@ async def handle_start(message: Message) -> None:
     await message.answer(text)
 
 
-# STEP 0.2: Reply with the exact same text for any other text message
+# STEP 1: Answer text messages with Gemini
 @dp.message()
-async def handle_echo(message: Message) -> None:
-    if message.text:
-        await message.answer(message.text)
+async def handle_text(message: Message, bot: Bot) -> None:
+    if not message.text:
+        return
+
+    # Show "typing..." status while waiting for Gemini to respond
+    async with ChatActionSender.typing(bot=bot, chat_id=message.chat.id):
+        try:
+            config = {"system_instruction": SYSTEM_PROMPT}
+            response = await ask_gemini(message.text, config=config)
+            await message.answer(response.text or "No answer from Gemini.")
+        except Exception as e:  # noqa: BLE001 - report error to the user so the bot keeps running
+            await message.answer(f"Error: {e}")
 
 
 async def main() -> None:
