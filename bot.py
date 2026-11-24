@@ -1,4 +1,4 @@
-# STEP 2: Telegram bot that parses receipts into JSON
+# STEP 3: Telegram bot that parses receipts into readable summaries
 import asyncio
 import os
 import sys
@@ -22,7 +22,8 @@ SYSTEM_PROMPT = "You are a friendly assistant for students. Answer briefly."
 # STEP 2: Prompt for extracting receipt data
 RECEIPT_PROMPT = (
     "Analyze this image. If not a receipt, set is_receipt to false. If it is, "
-    "extract all details. Store and date must be null if not printed."
+    "extract all details. Store and date must be null if not printed. "
+    "Currency must be an ISO 4217 code (e.g. KGS, KZT, USD)."
 )
 
 
@@ -38,9 +39,40 @@ class Receipt(BaseModel):
     is_receipt: bool
     store: str | None = Field(default=None, description="Store or merchant name, or null if not printed")
     date: str | None = Field(default=None, description="Date as printed on receipt, or null if not printed")
-    currency: str | None = None
+    currency: str | None = Field(
+        default=None,
+        description="ISO 4217 currency code (e.g. KGS, KZT, USD), or null if not clear",
+    )
     total: float | None = None
     items: list[Item] = []
+
+
+# STEP 3: Format number dropping useless .0 for whole numbers
+def format_num(val: float) -> str:
+    return str(int(val)) if val == int(val) else str(val)
+
+
+# STEP 3: Format parsed receipt into a readable summary for Telegram
+def format_receipt(receipt: Receipt) -> str:
+    lines = []
+
+    # Store name and date if printed on receipt
+    header_parts = [p for p in (receipt.store, receipt.date) if p]
+    if header_parts:
+        lines.append(f"🧾 {', '.join(header_parts)}")
+
+    # List of purchased items
+    for item in receipt.items:
+        lines.append(f"• {item.name} × {format_num(item.qty)} = {format_num(item.sum)}")
+
+    # Total amount with ISO currency
+    if receipt.total is not None:
+        total_str = f"Total: {format_num(receipt.total)}"
+        if receipt.currency:
+            total_str += f" {receipt.currency}"
+        lines.append(total_str)
+
+    return "\n".join(lines)
 
 
 dp = Dispatcher()
@@ -58,19 +90,19 @@ async def handle_start(message: Message) -> None:
     )
 
 
-# STEP 2: Send JSON in code blocks, splitting on line boundaries to fit Telegram's limit
-async def send_json(message: Message, text: str) -> None:
+# STEP 3: Send long text, splitting on line boundaries to fit Telegram's limit
+async def send_long_message(message: Message, text: str) -> None:
     chunk = ""
     for line in text.splitlines(keepends=True):
         if len(chunk) + len(line) > 4000 and chunk:
-            await message.answer(f"```json\n{chunk.rstrip()}\n```", parse_mode="Markdown")
+            await message.answer(chunk.rstrip())
             chunk = ""
         chunk += line
     if chunk:
-        await message.answer(f"```json\n{chunk.rstrip()}\n```", parse_mode="Markdown")
+        await message.answer(chunk.rstrip())
 
 
-# STEP 2: Parse receipt photo with Gemini and return structured JSON
+# STEP 2: Parse receipt photo with Gemini and return structured receipt
 @dp.message(F.photo)
 async def handle_photo(message: Message, bot: Bot) -> None:
     photo = message.photo[-1]
@@ -94,7 +126,8 @@ async def handle_photo(message: Message, bot: Bot) -> None:
                 await message.answer("This does not look like a receipt. Please send a clear photo of a receipt.")
                 return
 
-            await send_json(message, receipt.model_dump_json(indent=2))
+            # STEP 3: Send human-readable receipt summary
+            await send_long_message(message, format_receipt(receipt))
         except Exception as e:  # noqa: BLE001 - report error to the user so the bot keeps running
             await message.answer(f"Error: {e}")
 
