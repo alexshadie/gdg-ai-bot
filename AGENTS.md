@@ -8,7 +8,7 @@ Beginner students. Code must read top to bottom with no prior Python experience.
 - Long polling. No webhooks, databases, Docker or class abstractions
 
 ## Structure
-- bot.py — the whole bot in one file, no more than 150 lines
+- bot.py — the whole bot in one file
 - gemini.py — ask_gemini(contents, config=None): the only place where Gemini is called
 - samples/ — receipt photos for testing
 - specs/ — one spec per workshop step; this project is built from them
