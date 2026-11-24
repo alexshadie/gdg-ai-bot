@@ -20,6 +20,7 @@ Beginner students. Code must read top to bottom with no prior Python experience.
 - Do not edit specs unless asked
 - Run only the "Agent checks" from the spec. "Manual checks" are mine: list them for me at the end, don't try to run them
 - Don't run Docker, VMs, servers or other long-running commands, and never run `bot.py` against the project's `.env`: it holds a real token and polling never ends. To test startup without secrets, copy the file into a temp folder with an empty `.env` and run it there. If a check needs another OS or a real Telegram chat, it is a manual check
+- Never call real APIs (Gemini, Telegram) with keys from `.env`. If a check needs a live call, it is a manual check
 - Don't commit, tag or push: I do it after review
 
 ## Gemini
@@ -29,6 +30,7 @@ Beginner students. Code must read top to bottom with no prior Python experience.
 ## Style
 - All user-facing texts (bot replies, errors) and code comments are in English
 - Short code comments, explaining "why", not "what"
+- Only public, documented library APIs in code; never `_private` members
 - Mark each step's new code with `# STEP N:` so students can see what to add
 - Entry point goes under `if __name__ == "__main__":` so modules can be imported without starting the bot
 
