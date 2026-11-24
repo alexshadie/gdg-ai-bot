@@ -1,13 +1,15 @@
-# STEP 1: Telegram bot that answers via Gemini
+# STEP 2: Telegram bot that parses receipts into JSON
 import asyncio
 import os
 import sys
 
-from aiogram import Bot, Dispatcher
+from aiogram import Bot, Dispatcher, F
 from aiogram.filters import CommandStart
 from aiogram.types import Message
 from aiogram.utils.chat_action import ChatActionSender
 from dotenv import load_dotenv
+from google.genai import types
+from pydantic import BaseModel, Field
 
 from gemini import ask_gemini
 
@@ -17,20 +19,94 @@ load_dotenv()
 # STEP 1: System prompt for Gemini (students edit this)
 SYSTEM_PROMPT = "You are a friendly assistant for students. Answer briefly."
 
+# STEP 2: Prompt for extracting receipt data
+RECEIPT_PROMPT = (
+    "Analyze this image. If not a receipt, set is_receipt to false. If it is, "
+    "extract all details. Store and date must be null if not printed."
+)
+
+
+# STEP 2: Schema for structured receipt data
+class Item(BaseModel):
+    name: str
+    qty: float
+    price: float
+    sum: float
+
+
+class Receipt(BaseModel):
+    is_receipt: bool
+    store: str | None = Field(default=None, description="Store or merchant name, or null if not printed")
+    date: str | None = Field(default=None, description="Date as printed on receipt, or null if not printed")
+    currency: str | None = None
+    total: float | None = None
+    items: list[Item] = []
+
+
 dp = Dispatcher()
 
 
 # STEP 0.2: Greet the user and introduce upcoming features on /start
 @dp.message(CommandStart())
 async def handle_start(message: Message) -> None:
-    text = (
+    await message.answer(
         "Hello! I am your workshop bot.\n\n"
         "Here is what I will learn during the workshop:\n"
         "• Chat via Gemini\n"
         "• Reading receipts from photos\n"
         "• Calculating spending totals"
     )
-    await message.answer(text)
+
+
+# STEP 2: Send JSON in code blocks, splitting on line boundaries to fit Telegram's limit
+async def send_json(message: Message, text: str) -> None:
+    chunk = ""
+    for line in text.splitlines(keepends=True):
+        if len(chunk) + len(line) > 4000 and chunk:
+            await message.answer(f"```json\n{chunk.rstrip()}\n```", parse_mode="Markdown")
+            chunk = ""
+        chunk += line
+    if chunk:
+        await message.answer(f"```json\n{chunk.rstrip()}\n```", parse_mode="Markdown")
+
+
+# STEP 2: Parse receipt photo with Gemini and return structured JSON
+@dp.message(F.photo)
+async def handle_photo(message: Message, bot: Bot) -> None:
+    photo = message.photo[-1]
+    # Let the user know the bot is working on the image
+    await message.answer("Reading the receipt…")
+
+    # Show "typing..." status while waiting for Gemini to respond
+    async with ChatActionSender.typing(bot=bot, chat_id=message.chat.id):
+        try:
+            # Download photo directly into memory without saving to disk
+            photo_file = await bot.download(photo)
+            image_part = types.Part.from_bytes(data=photo_file.read(), mime_type="image/jpeg")
+            config = types.GenerateContentConfig(
+                response_mime_type="application/json",
+                response_schema=Receipt,
+            )
+            response = await ask_gemini([image_part, RECEIPT_PROMPT], config=config)
+
+            receipt: Receipt | None = response.parsed
+            if not receipt or not receipt.is_receipt:
+                await message.answer("This does not look like a receipt. Please send a clear photo of a receipt.")
+                return
+
+            await send_json(message, receipt.model_dump_json(indent=2))
+        except Exception as e:  # noqa: BLE001 - report error to the user so the bot keeps running
+            await message.answer(f"Error: {e}")
+
+
+# STEP 2: Hint when an image is sent as a file
+@dp.message(F.document)
+async def handle_document(message: Message) -> None:
+    doc = message.document
+    mime = doc.mime_type or ""
+    name = (doc.file_name or "").lower()
+    if mime.startswith("image/") or name.endswith((".jpg", ".jpeg", ".png", ".webp", ".heic")):
+        await message.answer("Please send the receipt as a photo, not as a file.")
 
 
 # STEP 1: Answer text messages with Gemini
